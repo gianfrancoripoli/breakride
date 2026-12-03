@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BreakRide (prototype)</title>
+  <meta name="description" content="BreakRide: a student carpool board for academic breaks that splits fuel costs fairly. Class prototype with synthetic data.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="proto-banner" role="note">PROTOTYPE for a Systems Analysis and Design class project · all people, rides and amounts are synthetic · no login, no real payments</div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#/home">BreakRide</a>
+      <div class="rolebar">
+        <label>Role
+          <select id="roleSelect">
+            <option>Rider</option>
+            <option>Driver</option>
+            <option>Coordinator</option>
+          </select>
+        </label>
+        <label id="actingWrap">Acting as
+          <select id="actingSelect"></select>
+        </label>
+      </div>
+    </div>
+    <nav id="nav" class="nav" aria-label="Main"></nav>
+  </header>
+
+  <main id="app" class="wrap"></main>
+
+  <!-- ===================== END PAGE: static "How this system works" ===================== -->
+  <main id="how" class="wrap how" hidden>
+    <div class="page-head">
+      <h1>How this system works</h1>
+      <p>Everything a reader needs to understand BreakRide: who it serves, how it is sustained, what it must do, and how data and work move through it.</p>
+    </div>
+
+    <section class="card">
+      <h2>1. Target user</h2>
+      <p><b>Primary user group:</b> Florida State University students whose homes are more than 2 hours from Tallahassee, who travel home for academic breaks, and who need to fill the empty seats in their car or find a seat while splitting fuel costs fairly.</p>
+      <p><b>The need:</b> Many students drive home alone with empty seats, while others pay for expensive buses or flights or stay on campus. Finding riders through group chats is disorganized, and splitting gas money is awkward and often unfair. BreakRide gives drivers and riders one board for each break and a fair, automatic fuel split.</p>
+      <p><b>Primary persona:</b> <i>Maya R.</i> (synthetic) is a sophomore who drives 380 miles home to Fort Myers for winter break. Her car has 3 empty seats and the trip costs about $40 in gas. She wants riders to share that cost without awkward money conversations, and she wants to know who is coming before the break starts.</p>
+      <p><b>Secondary stakeholder:</b> a Student Government transportation coordinator who sets break dates and the regional fuel price, watches late-cancellation strikes, and reads the break report.</p>
+      <table class="mini">
+        <thead><tr><th>Role</th><th>What the role can do</th><th>Screens</th></tr></thead>
+        <tbody>
+          <tr><td>Rider</td><td>Search rides, see the fuel share, request a seat, cancel a booking</td><td>Find a ride, My trips</td></tr>
+          <tr><td>Driver</td><td>Post a ride, accept or decline requests, cancel a ride, mark departed</td><td>My rides</td></tr>
+          <tr><td>Coordinator</td><td>Set break dates and fuel price, read the break report and strike list, reset demo data</td><td>Coordinator</td></tr>
+        </tbody>
+      </table>
+      <p class="hint">There is no login. The role selector in the header switches roles, and "Acting as" picks which synthetic student you are, so one browser can play both sides (constraint C-03).</p>
+    </section>
+
+    <section class="card">
+      <h2>2. Value model</h2>
+      <p><b>Funded by a host organization.</b> Student Government hosts the board, and the service is free. Riders only reimburse fuel, and drivers make no profit (BR-02).</p>
+      <ul>
+        <li><b>Who benefits:</b> drivers recover part of their fuel cost; riders get a cheaper trip than a bus or flight; Student Government gets fewer students stranded on campus over breaks.</li>
+        <li><b>Who bears the cost:</b> Student Government pays for hosting (zero for this prototype); drivers give their time and do the coordinating.</li>
+        <li><b>What keeps it going:</b> the same need returns every break, and both sides save money each time.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>3. Requirements</h2>
+      <h3>Functional requirements</h3>
+      <table class="mini req">
+        <thead><tr><th>ID</th><th>Requirement</th><th>Rules</th><th>Screen</th></tr></thead>
+        <tbody>
+          <tr><td>FR-01</td><td>The system shall let a driver post a ride with destination, departure date and time, seats offered, one-way distance, vehicle MPG, and a license-and-insurance confirmation.</td><td>BR-01, BR-06, BR-07</td><td>My rides</td></tr>
+          <tr><td>FR-02</td><td>The system shall let a rider search open rides by break, destination, departure date range, maximum cost share, and minimum seats open.</td><td>–</td><td>Find a ride</td></tr>
+          <tr><td>FR-03</td><td>The system shall calculate each person's fuel share as (distance ÷ MPG × fuel price) ÷ (confirmed riders + 1 driver), rounded up to the cent, and show the share if one more rider joins.</td><td>BR-02</td><td>Find a ride, My trips, My rides</td></tr>
+          <tr><td>FR-04</td><td>The system shall let a rider request a seat, after checking the member's standing, the booking cutoff, the one-booking-per-break limit, and seat availability.</td><td>BR-01, BR-03, BR-04, BR-05</td><td>Find a ride</td></tr>
+          <tr><td>FR-05</td><td>The system shall let a driver accept or decline a request, changing the booking from Requested to Confirmed or Declined, and the ride from Open to Full when every seat is taken.</td><td>BR-01</td><td>My rides</td></tr>
+          <tr><td>FR-06</td><td>The system shall let a rider cancel a booking or a driver cancel a ride, release the seats, update affected bookings, and add a strike for a cancellation less than 24 hours before departure.</td><td>BR-05</td><td>My trips, My rides</td></tr>
+          <tr><td>FR-07</td><td>The system shall let a driver mark a ride Departed after its departure time, record each rider's final share, and set those bookings to Completed. Amounts are recorded only, never paid through the system.</td><td>BR-02</td><td>My rides</td></tr>
+          <tr><td>FR-08</td><td>The system shall show the coordinator a break report: rides posted by status, seats filled (%), fuel shared by riders, average rider share, and confirmed seats not yet departed, plus a strike list.</td><td>–</td><td>Coordinator</td></tr>
+          <tr><td>FR-09</td><td>The system shall let the coordinator add or edit a break's name, dates, and fuel price, rejecting a fuel price outside $1.50 to $9.00 or new dates that would leave an active ride outside the break.</td><td>BR-06</td><td>Coordinator</td></tr>
+          <tr><td>FR-10</td><td>The system shall reject any action that breaks a business rule with a message naming the rule ID.</td><td>All</td><td>All function screens</td></tr>
+          <tr><td>FR-11</td><td>The system shall provide a "Reset demo data" button that restores the synthetic seed records, with dates rebuilt relative to today.</td><td>–</td><td>Home, Coordinator</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Non-functional requirements</h3>
+      <table class="mini req">
+        <thead><tr><th>ID</th><th>Category</th><th>Requirement</th></tr></thead>
+        <tbody>
+          <tr><td>NFR-01</td><td>Performance</td><td>Search results shall update within 1 second of changing a filter.</td></tr>
+          <tr><td>NFR-02</td><td>Usability</td><td>A first-time rider shall reach a submitted seat request from the home screen in 5 clicks or fewer.</td></tr>
+          <tr><td>NFR-03</td><td>Reliability / data integrity</td><td>All data shall persist after a page reload, and a ride's taken seats shall never go below 0 or above its seats offered.</td></tr>
+          <tr><td>NFR-04</td><td>Accessibility</td><td>Every form field shall have a visible label, every function shall work with the keyboard alone, and text contrast shall be at least 4.5:1.</td></tr>
+          <tr><td>NFR-05</td><td>Portability</td><td>The system shall work in current Chrome, Firefox and Edge, and at a 375 px mobile width without horizontal scrolling.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Business rules</h3>
+      <table class="mini req">
+        <thead><tr><th>ID</th><th>Rule (true even on a paper sign-up sheet)</th><th>Where it is enforced</th></tr></thead>
+        <tbody>
+          <tr><td>BR-01</td><td>A ride may not carry more riders than the seats the driver offered, and no ride may offer more than 6 seats.</td><td>DFD 2.0, 4.2, 4.5</td></tr>
+          <tr><td>BR-02</td><td>Riders and driver split the fuel cost equally, the driver included. Nobody may charge more than an equal share, so no one profits.</td><td>DFD 3.0, 6.0</td></tr>
+          <tr><td>BR-03</td><td>Seat requests close 48 hours before departure.</td><td>DFD 4.2</td></tr>
+          <tr><td>BR-04</td><td>A rider may hold only one active booking (Requested or Confirmed) per break.</td><td>DFD 4.2</td></tr>
+          <tr><td>BR-05</td><td>A member who cancels a confirmed seat or a ride less than 24 hours before departure gets a strike. Two strikes suspend the member from requesting seats or posting rides for the rest of the semester.</td><td>DFD 2.0, 4.1, 5.2</td></tr>
+          <tr><td>BR-06</td><td>A ride's departure date must fall inside an official break window set by the coordinator.</td><td>DFD 1.0, 2.0</td></tr>
+          <tr><td>BR-07</td><td>A driver must confirm they hold a valid license and insurance before a ride can be posted.</td><td>DFD 2.0</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Constraints</h3>
+      <table class="mini req">
+        <thead><tr><th>ID</th><th>Constraint</th></tr></thead>
+        <tbody>
+          <tr><td>C-01</td><td>Runs entirely in the browser with data in localStorage: no server, no login, no paid service.</td></tr>
+          <tr><td>C-02</td><td>Synthetic data only: no real names, contact details or payment information. Settlements are recorded, never processed.</td></tr>
+          <tr><td>C-03</td><td>localStorage belongs to one browser, so drivers and riders are simulated on one device through the role selector. A production version would need a shared server.</td></tr>
+          <tr><td>C-04</td><td>No free, stable live gas-price API exists, so the coordinator enters a regional average fuel price for each break.</td></tr>
+          <tr><td>C-05</td><td>Built and published by one student in about one month with AI tools, at a public link that needs no sign-in.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>4. Data stores (browser storage)</h2>
+      <p>Each store is a localStorage key holding a JSON array. The key names are exactly the store names on the DFDs.</p>
+      <table class="mini">
+        <thead><tr><th>DFD store</th><th>localStorage key</th><th>Key fields</th></tr></thead>
+        <tbody>
+          <tr><td>D1 Members</td><td><code>members</code></td><td>memberId, displayName, strikes, status (Active / Suspended)</td></tr>
+          <tr><td>D2 Rides</td><td><code>rides</code></td><td>rideId, driverId, breakId, destination, departAt, seatsOffered, seatsTaken, distanceMiles, mpg, attested, status (Open / Full / Departed / Cancelled)</td></tr>
+          <tr><td>D3 Bookings</td><td><code>bookings</code></td><td>bookingId, rideId, riderId, status (Requested / Confirmed / Declined / Cancelled / Ride cancelled / Completed), requestedAt, shareEstimate, shareFinal</td></tr>
+          <tr><td>D4 Breaks</td><td><code>breaks</code></td><td>breakId, name, startDate, endDate, fuelPrice</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>5. Process models</h2>
+      <p class="hint">Click any diagram to open it full size.</p>
+      <figure>
+        <a href="diagrams/bpm-ride-to-settlement.svg" target="_blank" rel="noopener"><img src="diagrams/bpm-ride-to-settlement.svg" alt="BPM swimlane diagram of one ride from posting to settlement, with the Rider accepted decision and the driver-cancels exception path"></a>
+        <figcaption><b>BPM (BPMN):</b> one ride from posting to settlement, with one exclusive decision and one exception path. Tool: diagram-as-code (Python script generating SVG).</figcaption>
+      </figure>
+      <figure>
+        <a href="diagrams/dfd-context.svg" target="_blank" rel="noopener"><img src="diagrams/dfd-context.svg" alt="Context diagram: Driver, Rider and Coordinator exchange data flows with process 0, BreakRide Carpool System"></a>
+        <figcaption><b>Context diagram.</b> Tool: diagram-as-code (Python script generating SVG), Gane &amp; Sarson notation.</figcaption>
+      </figure>
+      <figure>
+        <a href="diagrams/dfd-level0.svg" target="_blank" rel="noopener"><img src="diagrams/dfd-level0.svg" alt="Level-0 DFD with processes 1.0 to 7.0 and data stores D1 to D4"></a>
+        <figcaption><b>Level-0 DFD:</b> processes 1.0 to 7.0 and stores D1 to D4. Tool: diagram-as-code (Python script generating SVG).</figcaption>
+      </figure>
+      <figure>
+        <a href="diagrams/dfd-level1-4-seat-request.svg" target="_blank" rel="noopener"><img src="diagrams/dfd-level1-4-seat-request.svg" alt="Level-1 DFD for process 4.0 Process Seat Request, sub-processes 4.1 to 4.5"></a>
+        <figcaption><b>Level-1 DFD, 4.0 Process Seat Request.</b> Exploded because it enforces the most business rules (BR-01, BR-03, BR-04, BR-05). Tool: diagram-as-code (Python script generating SVG).</figcaption>
+      </figure>
+      <figure>
+        <a href="diagrams/dfd-level1-5-cancellations.svg" target="_blank" rel="noopener"><img src="diagrams/dfd-level1-5-cancellations.svg" alt="Level-1 DFD for process 5.0 Handle Cancellations, sub-processes 5.1 to 5.3"></a>
+        <figcaption><b>Level-1 DFD, 5.0 Handle Cancellations.</b> Tool: diagram-as-code (Python script generating SVG).</figcaption>
+      </figure>
+      <p><b>Manual vs. automated, on purpose:</b> the driver's judgment about a rider, agreeing on a pickup spot, driving, and paying the driver back stay manual. Payment is deliberately not automated: handling real money would add legal, security and fee problems that a free student-run service cannot take on (C-02).</p>
+    </section>
+
+    <section class="card">
+      <h2>6. Test log</h2>
+      <p>Run on 2026-12-03 in Chrome, starting from freshly reset demo data, by clicking the real buttons and forms. 33 of 33 passed. During testing I found and fixed four defects: a $0.01 mismatch between the trip cost and a solo driver's share (the trip cost is now rounded to the cent before it is split), the "Acting as" picker showing for the Coordinator, two screens scrolling sideways at 375 px, and a double period in one message.</p>
+      <table class="mini req">
+        <thead><tr><th>#</th><th>Test</th><th>Expected result</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>FR-02: Alex P. searches "fort"</td><td>Both Fort Myers rides listed</td><td>Pass</td></tr>
+          <tr><td>2</td><td>FR-03: share if Alex joins the Fort Myers ride</td><td>$40.53 ÷ 3 = $13.51</td><td>Pass</td></tr>
+          <tr><td>3</td><td>FR-04: Alex requests a seat</td><td>Booking saved as Requested</td><td>Pass</td></tr>
+          <tr><td>4</td><td>BR-03: Casey H. requests the ride leaving in under 48 h</td><td>Rejected, cites BR-03</td><td>Pass</td></tr>
+          <tr><td>5</td><td>BR-04: Priya S. requests a 2nd Winter Break ride</td><td>Rejected, cites BR-04</td><td>Pass</td></tr>
+          <tr><td>6</td><td>BR-05: suspended Morgan D. requests a seat</td><td>Rejected, cites BR-05</td><td>Pass</td></tr>
+          <tr><td>7</td><td>FR-02: "Leaving from" after "Leaving by"</td><td>Input check message, no search</td><td>Pass</td></tr>
+          <tr><td>8</td><td>FR-05: Maya R. accepts Jordan K.</td><td>2 of 3 seats, each share $13.51</td><td>Pass</td></tr>
+          <tr><td>9</td><td>FR-05: Maya accepts Alex</td><td>Ride becomes Full, each share $10.14</td><td>Pass</td></tr>
+          <tr><td>10</td><td>BR-01: Aisha B. accepts a 3rd rider on a 2-seat ride</td><td>Rejected, cites BR-01</td><td>Pass</td></tr>
+          <tr><td>11</td><td>FR-05: Aisha declines Jamie F.</td><td>Booking becomes Declined</td><td>Pass</td></tr>
+          <tr><td>12</td><td>FR-06, BR-05: Riley C. (1 strike) cancels a seat leaving in under 24 h</td><td>Strike 2, Riley suspended, seat reopens</td><td>Pass</td></tr>
+          <tr><td>13</td><td>FR-06: Alex cancels a seat 4 days out</td><td>No strike, Full ride reopens</td><td>Pass</td></tr>
+          <tr><td>14</td><td>FR-07: mark a future ride departed</td><td>Input check message</td><td>Pass</td></tr>
+          <tr><td>15</td><td>FR-07: Luis A. marks his past Fall Break ride departed</td><td>$43.76 ÷ 3 = $14.59 each, bookings Completed</td><td>Pass</td></tr>
+          <tr><td>16</td><td>FR-06: Ben O. cancels his ride 8 days out</td><td>Ride Cancelled, no strike</td><td>Pass</td></tr>
+          <tr><td>17</td><td>BR-01: post a ride with 7 seats</td><td>Rejected, cites BR-01</td><td>Pass</td></tr>
+          <tr><td>18</td><td>BR-06: post a ride outside the break window</td><td>Rejected, cites BR-06</td><td>Pass</td></tr>
+          <tr><td>19</td><td>BR-07: post without the license and insurance box</td><td>Rejected, cites BR-07</td><td>Pass</td></tr>
+          <tr><td>20</td><td>FR-01: post with an MPG of 0</td><td>Input check message</td><td>Pass</td></tr>
+          <tr><td>21</td><td>FR-01: post a valid ride</td><td>Ride R-1007 saved as Open</td><td>Pass</td></tr>
+          <tr><td>22</td><td>BR-05: suspended Morgan posts a ride</td><td>Rejected, cites BR-05</td><td>Pass</td></tr>
+          <tr><td>23</td><td>FR-09: set a fuel price of $12</td><td>Input check message</td><td>Pass</td></tr>
+          <tr><td>24</td><td>BR-06: shrink Winter Break so active rides fall outside</td><td>Rejected, cites BR-06</td><td>Pass</td></tr>
+          <tr><td>25</td><td>FR-09: set Winter Break fuel to $3.60</td><td>Saved, every share recalculated</td><td>Pass</td></tr>
+          <tr><td>26</td><td>FR-08: Fall Break report</td><td>4 settled seats, $49.12 shared</td><td>Pass</td></tr>
+          <tr><td>27</td><td>FR-08: strike list</td><td>Riley and Morgan shown as Suspended</td><td>Pass</td></tr>
+          <tr><td>28</td><td>Role selector: a Rider opens My rides</td><td>Locked screen with "Switch to Driver"</td><td>Pass</td></tr>
+          <tr><td>29</td><td>NFR-03: reload the page</td><td>All changes still there; only the keys members, rides, bookings, breaks</td><td>Pass</td></tr>
+          <tr><td>30</td><td>NFR-03: seat counts after all tests</td><td>Never below 0 or above seats offered</td><td>Pass</td></tr>
+          <tr><td>31</td><td>NFR-01: search speed</td><td>Under 1 second (measured well under 1 ms)</td><td>Pass</td></tr>
+          <tr><td>32</td><td>FR-11: reset demo data</td><td>Seed records restored</td><td>Pass</td></tr>
+          <tr><td>33</td><td>NFR-05: every screen at 375 px wide</td><td>No sideways page scrolling</td><td>Pass</td></tr>
+        </tbody>
+      </table>
+      <p class="hint">Still to do by the student: NFR-02 (time 3 classmates from Home to a submitted request) and a keyboard-only and contrast check for NFR-04, plus a run in Firefox and Edge for NFR-05.</p>
+    </section>
+
+    <section class="card">
+      <h2>7. AI use log</h2>
+      <p>AI (Claude) was used from start to finish. Every decision below was reviewed and is defended by the student.</p>
+      <table class="mini req">
+        <thead><tr><th>Date</th><th>What I asked for</th><th>What changed</th></tr></thead>
+        <tbody>
+          <tr><td>2026-12-03</td><td>Critique my two ideas (gas price finder, student sublease finder) against the project guidelines.</td><td>Dropped the gas finder (no real price data, few true business rules). Chose a carpool fuel-splitting idea, BreakRide.</td></tr>
+          <tr><td>2026-12-03</td><td>Draft the full requirements: FRs, NFRs, business rules, constraints, data stores, screens.</td><td>11 FRs, 5 NFRs, 7 BRs, 5 constraints; narrowed the user group to FSU students more than 2 hours from home.</td></tr>
+          <tr><td>2026-12-03</td><td>Fill in the idea board fields.</td><td>Wrote the secondary stakeholder, core problem, value model, and six functions.</td></tr>
+          <tr><td>2026-12-03</td><td>Make the context diagram, Level-0, two Level-1s, and the BPM.</td><td>Diagram-as-code SVGs; fixed an overlap where the exception event covered a task label; synced flow names with the requirements.</td></tr>
+          <tr><td>2026-12-03</td><td>Build the working prototype.</td><td>Six screens, role selector, four localStorage stores, seeded synthetic data with relative dates, rule errors that cite BR IDs, this end page.</td></tr>
+          <tr><td>2026-12-03</td><td>Test every function and business rule in the browser.</td><td>33 tests passed after four fixes: trip cost rounded to the cent before splitting, Acting-as picker hidden for the Coordinator, mobile layout of two screens, one message typo.</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <p class="req-footer">BreakRide is a class prototype. All people, rides and amounts are synthetic.</p>
+  </main>
+
+  <noscript><p class="wrap">BreakRide needs JavaScript to run.</p></noscript>
+  <script src="rules.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
